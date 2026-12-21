@@ -35,6 +35,7 @@ if (!isset($_SESSION['user_id'])) {
         <li><a href="bugs.php">🐞 Реестр дефектов</a></li>
         <li><a href="create_bug.php">➕ Зарегистрировать дефект</a></li>
         <li><a href="role_matrix.php">📋 Роли и требования ПЗ №13</a></li>
+        <li><a href="database_check.php">🗄️ Проверка БД и PDO (ПЗ №14)</a></li>
         <hr>
         <!-- Существующий модуль объявлений сохранён -->
         <li><a href="view_offers.php">🔍 Каталог предложений и поиск</a></li>
