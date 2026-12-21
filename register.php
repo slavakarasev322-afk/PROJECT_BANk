@@ -13,12 +13,14 @@ $email = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $name = trim($_POST['name'] ?? '');
-    $email = trim($_POST['email'] ?? '');
+    $email = strtolower(trim($_POST['email'] ?? ''));
     $password = $_POST['password'] ?? '';
     $passwordConfirm = $_POST['password_confirm'] ?? '';
 
     if ($name === '' || $email === '' || $password === '' || $passwordConfirm === '') {
         $error = 'Заполните все поля.';
+    } elseif (strlen($name) > 480) {
+        $error = 'Имя слишком длинное.';
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $error = 'Введите корректный email.';
     } elseif (strlen($password) < 8) {
@@ -27,7 +29,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Пароли не совпадают.';
     } else {
         try {
-            $stmt = $pdo->prepare('INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)');
+            $stmt = $pdo->prepare(
+                'INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)'
+            );
             $stmt->execute([
                 $name,
                 $email,
@@ -35,6 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'tester'
             ]);
 
+            session_regenerate_id(true);
             $_SESSION['user_id'] = (int)$pdo->lastInsertId();
             $_SESSION['user_name'] = $name;
             $_SESSION['role'] = 'tester';
@@ -57,7 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Регистрация</title>
+    <title>Регистрация — BugHunter</title>
     <style>
         body { font-family: Arial, sans-serif; max-width: 420px; margin: 48px auto; padding: 0 16px; }
         label { display: block; margin: 14px 0 6px; }
@@ -67,26 +72,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </style>
 </head>
 <body>
-    <h2>Создание аккаунта</h2>
+    <h1>Регистрация в BugHunter</h1>
     <?php if ($error !== ''): ?>
         <p class="error"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
     <?php endif; ?>
-
-    <form method="post" action="">
+    <form method="post" action="register.php">
         <label for="name">Имя</label>
-        <input id="name" type="text" name="name" maxlength="120" required
+        <input id="name" type="text" name="name" maxlength="120" autocomplete="name" required
                value="<?= htmlspecialchars($name, ENT_QUOTES, 'UTF-8') ?>">
-
         <label for="email">Email</label>
-        <input id="email" type="email" name="email" required
+        <input id="email" type="email" name="email" autocomplete="email" required
                value="<?= htmlspecialchars($email, ENT_QUOTES, 'UTF-8') ?>">
-
         <label for="password">Пароль (не менее 8 символов)</label>
-        <input id="password" type="password" name="password" minlength="8" required>
-
+        <input id="password" type="password" name="password" minlength="8" autocomplete="new-password" required>
         <label for="password_confirm">Повторите пароль</label>
-        <input id="password_confirm" type="password" name="password_confirm" minlength="8" required>
-
+        <input id="password_confirm" type="password" name="password_confirm" minlength="8" autocomplete="new-password" required>
         <button type="submit">Зарегистрироваться</button>
     </form>
     <p>Уже есть аккаунт? <a href="login.php">Войти</a></p>
