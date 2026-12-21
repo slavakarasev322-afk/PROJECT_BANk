@@ -2,7 +2,11 @@
 ini_set('display_errors', 1);
 error_reporting(E_ALL);
 
-$db_file = __DIR__ . '/mvp_database.sqlite';
+$data_dir = __DIR__ . '/data';
+if (!is_dir($data_dir) && !mkdir($data_dir, 0755, true) && !is_dir($data_dir)) {
+    throw new RuntimeException('Не удалось создать каталог data.');
+}
+$db_file = $data_dir . '/bughunter.db';
 try {
     $pdo = new PDO("sqlite:" . $db_file);
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -104,8 +108,10 @@ try {
     if ((int)$pdo->query("SELECT COUNT(*) FROM projects")->fetchColumn() === 0) {
         $pdo->exec("INSERT INTO projects(code, project_name, description) VALUES ('BH', 'BugHunter', 'Основной проект для учёта дефектов ПО')");
     }
-} catch (PDOException $e) {
-    die("<h1 style='color:red;'>Ошибка базы данных:</h1><p>" . htmlspecialchars($e->getMessage()) . "</p>");
+} catch (Throwable $e) {
+    error_log('[BugHunter DB] ' . $e->getMessage());
+    http_response_code(500);
+    die('<h1>Ошибка базы данных</h1><p>Не удалось выполнить операцию с базой данных. Повторите попытку позже.</p>');
 }
 
 function require_login(): void {
